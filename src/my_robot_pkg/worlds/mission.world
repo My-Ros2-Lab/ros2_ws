@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<!--
+  mission.world  (Phase 2, Section 10)
+  6 m x 6 m walled room, two grey obstacles, one RED target box in the
+  south-east corner. The robot spawns at the origin facing +X, so the target
+  is out of camera view at start and the robot must patrol to find it.
+  Only grey/neutral materials are used apart from the target, so the colour
+  detector cannot get false positives.
+-->
+<sdf version="1.6">
+  <world name="mission_world">
+
+    <include><uri>model://ground_plane</uri></include>
+    <include><uri>model://sun</uri></include>
+
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <!-- ============ Walls (inner size 5.9 x 5.9 m) ============ -->
+    <model name="walls">
+      <static>true</static>
+      <link name="wall_north">
+        <pose>0 3 0.25 0 0 0</pose>
+        <collision name="collision"><geometry><box><size>6.1 0.1 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>6.1 0.1 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+      <link name="wall_south">
+        <pose>0 -3 0.25 0 0 0</pose>
+        <collision name="collision"><geometry><box><size>6.1 0.1 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>6.1 0.1 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+      <link name="wall_east">
+        <pose>3 0 0.25 0 0 0</pose>
+        <collision name="collision"><geometry><box><size>0.1 6.1 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 6.1 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+      <link name="wall_west">
+        <pose>-3 0 0.25 0 0 0</pose>
+        <collision name="collision"><geometry><box><size>0.1 6.1 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 6.1 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ Obstacles ============ -->
+    <model name="obstacle_1">
+      <static>true</static>
+      <pose>0 1.5 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.4 0.4 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.4 0.4 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/DarkGrey</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="obstacle_2">
+      <static>true</static>
+      <pose>-1.5 0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.2</radius><length>0.5</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.2</radius><length>0.5</length></cylinder></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/DarkGrey</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ RED TARGET ============ -->
+    <model name="red_target">
+      <static>true</static>
+      <pose>2.3 -2.3 0.2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 0.4</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.3 0.3 0.4</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

@@ -1,0 +1,11 @@
+# File: my_interfaces/srv/SetSpeed.srv 
+  
+# REQUEST section (what the client sends) 
+float32 linear_speed 
+float32 angular_speed 
+--- 
+# RESPONSE section (what the server returns) 
+bool    success 
+float32 actual_linear 
+float32 actual_angular 
+string  message 

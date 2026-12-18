@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+  
+    <!-- RecoveryNode: if first child fails, run second child, then retry -->
+    <!-- number_of_retries=6 means "try navigation up to 6 times" -->
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+    
+      <!-- === NAVIGATION SUBTREE (first child) === -->
+      <Sequence name="navigate_sequence">
+      
+        <!-- Update goal from topic, then compute path -->
+        <GoalUpdater input_goal="{goal}" output_goal="{updated_goal}">
+          <ComputePathToPose goal="{updated_goal}" 
+                             path="{path}" 
+                             planner_id="GridBased"/>
+        </GoalUpdater>
+        
+        <!-- Follow path while monitoring for stuck condition -->
+        <!-- success_count=2: BOTH children must succeed -->
+        <!-- failure_count=1: ANY failure aborts immediately -->
+        <Parallel name="navigate_with_monitoring" 
+                  success_count="2" 
+                  failure_count="1">
+          
+          <!-- Main action: follow the computed path -->
+          <FollowPath path="{path}" 
+                      controller_id="FollowPath" 
+                      goal_checker_id="goal_checker"/>
+          
+          <!-- Monitor: returns SUCCESS while robot is NOT stuck -->
+          <!-- IsStuck returns SUCCESS when stuck, so we invert it -->
+          <Inverter name="not_stuck">
+            <IsStuck/>
+          </Inverter>
+          
+        </Parallel>
+        
+      </Sequence>
+      
+      <!-- === RECOVERY SUBTREE (second child) === -->
+      <!-- Only runs if navigation Sequence returns FAILURE -->
+      <Fallback name="stuck_recovery">
+      
+        <!-- Recovery 1: clear costmap and spin to clear local obstacles -->
+        <Sequence name="recovery_spin">
+          <ClearCostmapsExceptGlobalService/>
+          <Spin spin_dist="1.57"/>
+        </Sequence>
+        
+        <!-- Recovery 2: back up and wait -->
+        <Sequence name="recovery_backup">
+          <BackUp backup_dist="0.3" backup_speed="0.15"/>
+          <Wait wait_duration="2.0"/>
+        </Sequence>
+        
+      </Fallback>
+      
+    </RecoveryNode>
+    
+  </BehaviorTree>
+</root>

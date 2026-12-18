@@ -1,0 +1,21 @@
+# ROS 2 generated directories
+build/
+install/
+log/
+
+# Python / C++ artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.so
+*.o
+
+# Editor / OS files
+.vscode/
+.DS_Store
+
+# Large demo / rosbag recordings
+phase1_demo_full/
+phase2_demo/
+phase1_demo/
+frames_*.pdf

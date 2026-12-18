@@ -1,0 +1,14 @@
+digraph G {
+"odom" -> "base_footprint"[label=" Broadcaster: default_authority\nAverage rate: 50.357\nBuffer length: 2.8\nMost recent transform: 102.532\nOldest transform: 99.732\n"];
+"map" -> "odom"[label=" Broadcaster: default_authority\nAverage rate: 10.302\nBuffer length: 2.718\nMost recent transform: 103.51\nOldest transform: 100.792\n"];
+"base_footprint" -> "base_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "camera_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "caster_wheel"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "laser_frame"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "left_wheel"[label=" Broadcaster: default_authority\nAverage rate: 30.657\nBuffer length: 2.74\nMost recent transform: 102.492\nOldest transform: 99.752\n"];
+"base_link" -> "right_wheel"[label=" Broadcaster: default_authority\nAverage rate: 30.657\nBuffer length: 2.74\nMost recent transform: 102.492\nOldest transform: 99.752\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1789562756.9602304"[ shape=plaintext ] ;
+}->"map";
+}

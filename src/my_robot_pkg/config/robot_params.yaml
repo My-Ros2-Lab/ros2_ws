@@ -1,0 +1,10 @@
+# File: config/robot_params.yaml 
+# Format: node_name -> ros__parameters -> param: value 
+# Note: 'ros__parameters' has DOUBLE underscore 
+  
+config_node: 
+  ros__parameters: 
+    max_speed: 2.0 
+    threshold: 0.4 
+    robot_name: 'Shehu-B'
+    publish_rate: 20.0

@@ -1,0 +1,58 @@
+# File: ~/ros2_ws/docker/docker-compose.yml
+services:
+  ros2_gazebo:
+    image: my_ros2_robot:latest
+    container_name: gazebo_sim
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - FASTRTPS_DEFAULT_PROFILES_FILE=/fastrtps_udp.xml
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ../src:/ros2_ws/src
+      - ${HOME}/.gazebo:/root/.gazebo
+      - ./fastrtps_udp.xml:/fastrtps_udp.xml:ro
+    # command: bash -c "source /ros2_ws/install/setup.bash && ros2 launch my_robot_pkg gazebo_sim.launch.py"
+    command: >
+      bash -c "source /ros2_ws/install/setup.bash &&
+      ros2 launch gazebo_ros gazebo.launch.py world:=/opt/ros/humble/share/turtlebot3_gazebo/worlds/turtlebot3_world.world &
+      ros2 run robot_state_publisher robot_state_publisher /ros2_ws/install/my_robot_pkg/share/my_robot_pkg/urdf/diff_bot.urdf --ros-args -p use_sim_time:=True &
+      sleep 10 && ros2 run gazebo_ros spawn_entity.py -topic robot_description -entity diff_bot -x -2.0 -y -0.5 -z 0.1 &
+      ros2 run rviz2 rviz2 -d /opt/ros/humble/share/nav2_bringup/rviz/nav2_default_view.rviz --ros-args --log-level WARN -p use_sim_time:=True"
+    network_mode: host
+
+  ros2_nav:
+    image: my_ros2_robot:latest
+    container_name: navigation
+    depends_on:
+      - ros2_gazebo
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - TURTLEBOT3_MODEL=burger
+      - FASTRTPS_DEFAULT_PROFILES_FILE=/fastrtps_udp.xml
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ../src:/ros2_ws/src
+      - ./fastrtps_udp.xml:/fastrtps_udp.xml:ro
+    # command: bash -c "source /ros2_ws/install/setup.bash && ros2 launch my_robot_pkg nav2_only.launch.py"
+    command: >
+      bash -c "source /ros2_ws/install/setup.bash &&
+      sleep 12 &&
+      ros2 launch nav2_bringup bringup_launch.py use_sim_time:=True use_rviz:=False map:=/ros2_ws/install/my_robot_pkg/share/my_robot_pkg/maps/my_custom_robot_map.yaml params_file:=/ros2_ws/install/my_robot_pkg/share/my_robot_pkg/config/nav2_params.yaml &
+      sleep 18 &&
+      ros2 param set /local_costmap/local_costmap inflation_layer.inflation_radius 0.28 &&
+      ros2 param set /global_costmap/global_costmap inflation_layer.inflation_radius 0.28 &&
+      wait"
+    network_mode: host
+
+  # Uncomment once yolo_detection_node is added to my_robot_pkg and rebuilt:
+  # ros2_yolo:
+  #   image: my_ros2_robot:latest
+  #   container_name: yolo_detection
+  #   depends_on:
+  #     - ros2_gazebo
+  #   volumes:
+  #     - ../src:/ros2_ws/src
+  #   command: bash -c "source /ros2_ws/install/setup.bash && ros2 run my_robot_pkg yolo_detection_node"
+  #   network_mode: host
