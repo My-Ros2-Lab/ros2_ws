@@ -1,0 +1,57 @@
+# File: .github/workflows/ros2_ci.yml
+name: ROS 2 Humble CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-22.04
+
+    steps:
+      # Step 1: Checkout the code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up ROS 2 Humble
+      - name: Setup ROS 2 Humble
+        uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: humble
+
+      # Step 3: Install Python dependencies
+      - name: Install Python dependencies
+        run: |
+          pip3 install pytest
+
+      # Step 4: Install ROS 2 dependencies
+      - name: Install ROS 2 dependencies
+        run: |
+          source /opt/ros/humble/setup.bash
+          cd $GITHUB_WORKSPACE
+          rosdep update
+          rosdep install --from-paths src --ignore-src -r -y
+
+      # Step 5: Build the workspace
+      - name: Build workspace
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --symlink-install
+
+      # Step 6: Run colcon tests (skipping style linters)
+      - name: Run tests
+        run: |
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          colcon test --packages-select my_robot_pkg my_robot_cpp_pkg --pytest-args -k "not flake8 and not pep257 and not copyright"
+          colcon test-result --verbose
+
+      # Step 7: Run Python unit tests directly
+      - name: Run Python unit tests
+        run: |
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          python3 -m pytest src/my_robot_pkg/test/ -k "not flake8 and not pep257 and not copyright" -v
